@@ -1,0 +1,4 @@
+# Optional packages for simulations, proportion tests and plots.
+numpy
+scipy
+matplotlib
