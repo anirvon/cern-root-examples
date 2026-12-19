@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Counting statistics: limits, significance and Monte Carlo error propagation.
 
-Python port of the ROOT macro sig_back.C, plus confidence limits
+Python port of the ROOT macro counting_statistics.C, plus confidence limits
 (Feldman-Cousins and others). Subcommands:
 
   limit       limits on a signal mean, the significance of an excess, and
@@ -14,7 +14,7 @@ Python port of the ROOT macro sig_back.C, plus confidence limits
   discovery   counts needed for a Z-sigma excess, and the sensitivity gain
               from scaling the acceptance           (macro: AcceptanceScaling)
   bins        per-bin significance of a histogram over a background, and
-              the macro's toy example               (macro: sig_back)
+              the macro's toy example               (macro: counting_statistics)
   xsec        Monte Carlo errors of a background-subtracted differential
               cross section                         (macro: dsigmaerror)
   xsec-clean  cross section with an interaction probability correction
@@ -1398,7 +1398,7 @@ def cmd_discovery(args):
 
 
 # ---------------------------------------------------------------------------
-# bins  (macro: sig_back)
+# bins  (macro: counting_statistics)
 # ---------------------------------------------------------------------------
 
 def cmd_bins(args):
@@ -1415,7 +1415,7 @@ def cmd_bins(args):
         bkg = [events * 0.9 / 50] * 50          # macro: events * 0.9 / nbins
         xs = [float(c) for c in 0.5 * (edges[1:] + edges[:-1])]
         parts = (h_s.tolist(), h_b.tolist())
-        print(f"Toy example of sig_back({events}) with seed {args.seed}. Generated "
+        print(f"Toy example of counting_statistics({events}) with seed {args.seed}. Generated "
               f"{n_sig} signal and {events - n_sig} background events.")
         print("The model assumes 10% Gaussian signal (3 +- 0.3) and 90% uniform "
               "background from 0 to 10.")
@@ -1897,13 +1897,13 @@ def build_parser():
     parser = argparse.ArgumentParser(
         prog="poisson_sig.py",
         description="Counting statistics: limits, significance and Monte Carlo "
-                    "error propagation. Python port of sig_back.C.",
+                    "error propagation. Python port of counting_statistics.C.",
         epilog="examples:\n"
                "  python3 poisson_sig.py 0 0.22                      limits, all methods\n"
                "  python3 poisson_sig.py 0 0.22 --cl 95%             explicit percentage\n"
                "  python3 poisson_sig.py onoff 12 40 --alpha 0.1     measured background\n"
                "  python3 poisson_sig.py discovery 0.0281            counts for 3 sigma\n"
-               "  python3 poisson_sig.py bins --demo 10000           macro's sig_back toy\n"
+               "  python3 poisson_sig.py bins --demo 10000           macro's counting_statistics toy\n"
                "  python3 poisson_sig.py twoprop 30 200 18 210       two percentages\n"
                "  python3 poisson_sig.py xsec-clean --sigma-trig 50 --pint 0.1 "
                "--pint-err 0.01 --n-in 1e5 --n-out 2e4 --dn-in 40 --dn-out 6\n"
@@ -1989,7 +1989,7 @@ def build_parser():
         "bins", formatter_class=RAW,
         help="per-bin significance of a histogram",
         description="Significance and two-sided CL of each bin over an expected "
-                    "background. Port of the macro's sig_back(); --demo reruns "
+                    "background. Port of the macro's counting_statistics(); --demo reruns "
                     "its toy example.",
         epilog="examples:\n"
                "  python3 poisson_sig.py bins --counts 4 9 21 6 --bkg 5\n"

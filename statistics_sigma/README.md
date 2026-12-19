@@ -1,12 +1,12 @@
 # Counting statistics with ROOT and Python
 
-Use [sig_back.C](sig_back.C) to study simulated counts and cross sections in ROOT 6.
+Use [counting_statistics.C](counting_statistics.C) to study simulated counts and cross sections in ROOT 6.
 Use [poisson_sig.py](poisson_sig.py) to calculate limits and compare the approximations with exact counting tests.
 The macro uses the Gauss integrator in MathCore. It does not need GSL or MathMore.
 
 ## Run the ROOT macro
 
-The uppercase `.C` identifies a ROOT macro in this project. ROOT calls `sig_back(int events)` directly.
+The uppercase `.C` identifies a ROOT macro in this project. ROOT calls `counting_statistics(int events)` directly.
 The file has no `main()` function. You can run it without `make`.
 
 Start in the repository root with ROOT 6 on your path.
@@ -19,7 +19,7 @@ root -l
 At the ROOT prompt, load the macro once. Call the functions that you need.
 
 ```text
-root [0] .L sig_back.C
+root [0] .L counting_statistics.C
 root [1] gRandom->SetSeed(42)
 root [2] poisson(100000, 12, 40, 0.1)
 root [3] cleandsigmaerror(50, 2, 0.1, 0.01, 1e5, 40, 2e4, 6)
@@ -30,23 +30,23 @@ Omit the final semicolon to see a return value. Use the same seed and call order
 The macro saves each canvas in the current directory. It replaces files with the same names.
 For invalid input, the macro prints a ROOT error. Functions that return a vector give an empty vector on error.
 
-From `statistics_sigma/`, run `sig_back` directly in batch mode.
+From `statistics_sigma/`, run `counting_statistics` directly in batch mode.
 
 ```bash
-root -l -b -q 'sig_back.C(10000)'
+root -l -b -q 'counting_statistics.C(10000)'
 ```
 
 To call another function in batch mode, load the macro first.
 
 ```bash
-root -l -b -q -e '.L sig_back.C' -e 'poisson(100000, 12, 40, 0.1)'
+root -l -b -q -e '.L counting_statistics.C' -e 'poisson(100000, 12, 40, 0.1)'
 ```
 
 ## ROOT functions
 
 | Example call | Result |
 | --- | --- |
-| `sig_back(10000)` | Draw 50 bins with a Gaussian signal and a uniform background. Save `cl`, `sb_histo` and `ff` in PNG, EPS and ROOT formats. |
+| `counting_statistics(10000)` | Draw 50 bins with a Gaussian signal and a uniform background. Save `cl`, `sb_histo` and `ff` in PNG, EPS and ROOT formats. |
 | `poisson(100000, 12, 40, 0.1)` | Simulate the observed count and a control count. Print the ratio of the signal mean to its RMS. Save `poisson` in PNG, EPS and ROOT formats. |
 | `calculateconfidenceinterval(graph, 0, 10)` | Sample a nonnegative `TGraph` at 1,000 equal bin centers. Return the left and right edges of the shortest interval with at least 68.3% of the weight. |
 | `dsigmaerror(50, 2, 0.1, 0.8, 1e5, 2e4, 40, 6)` | Estimate the differential cross section and its errors. Save `dsigma` in PNG, EPS and ROOT formats. |
@@ -99,7 +99,7 @@ with at least 68.3% of the total weight. It returns the bin edges and excludes t
 
 ### How to interpret the results
 
-- `sig_back` assigns events 1, 11, 21 and so on to a Gaussian signal with mean 3 and standard deviation 0.3.
+- `counting_statistics` assigns events 1, 11, 21 and so on to a Gaussian signal with mean 3 and standard deviation 0.3.
     The background is uniform from 0 to 10. The model uses `b = 0.9 × events / 50` per bin.
     For 11 events the loop generates 9 background events. The model expects 9.9 in total.
     For an observed count n and expected background b, the macro uses the unsigned value
@@ -181,7 +181,7 @@ python3 poisson_sig.py onoff -h      # the arguments of one subcommand
 | `limit` | none (ROOT's `TFeldmanCousins`) | limits on the signal, significance of an excess, signal needed for 1–5σ |
 | `onoff` | `poisson` | significance when the background is counted in a control region |
 | `discovery` | `AcceptanceScaling` | events needed for a Zσ excess, and the gain from a larger acceptance |
-| `bins` | `sig_back` | significance of each bin of a histogram |
+| `bins` | `counting_statistics` | significance of each bin of a histogram |
 | `xsec` | `dsigmaerror` | differential cross section with Monte Carlo errors |
 | `xsec-clean` | `cleandsigmaerror` | the same with the interaction-probability correction |
 | `twoprop` | `significancetwopercentages` | difference of two percentages, and a test of whether they differ |
@@ -199,7 +199,7 @@ python3 poisson_sig.py xsec-clean --sigma-trig 50 --sigma-trig-err 2 --pint 0.1 
 python3 poisson_sig.py twoprop 30 200 18 210
 # AcceptanceScaling()
 python3 poisson_sig.py discovery 0.0281 --z 3 --plot Scale.png
-# sig_back(10000)
+# counting_statistics(10000)
 python3 poisson_sig.py bins --demo 10000 --plot cl.png
 ```
 
@@ -302,7 +302,7 @@ Use `--plot reach.png` to plot these probabilities against the signal mean. Goal
     Use `--z` to change the default threshold of 3σ and `--scales` to select acceptance factors.
     The table compares the exact result with the likelihood ratio approximation.
 - `bins --counts 4 9 21 --bkg 5` calculates Z in each bin. Supply one background for all bins or one value per bin.
-    Use `--demo EVENTS` to simulate the distribution in `sig_back`. For 11 events, the program generates two signal events and nine background events.
+    Use `--demo EVENTS` to simulate the distribution in `counting_statistics`. For 11 events, the program generates two signal events and nine background events.
     It uses the model expectation of 9.9 background events across the 50 bins.
 - `xsec` and `xsec-clean` use 100,000 samples by default. Use `--events` to specify at least 100 samples.
     If fewer than 100 usable samples remain, the calculation stops. Increase `--events` and check the input uncertainties.

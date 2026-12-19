@@ -33,12 +33,12 @@ Use `make clean` in the repository root to remove the programs. This leaves gene
 
 ## Run the ROOT statistics macro
 
-[sig_back.C](statistics_sigma/sig_back.C) is a ROOT 6 macro. It has no `main()` function.
+[counting_statistics.C](statistics_sigma/counting_statistics.C) is a ROOT 6 macro. It has no `main()` function.
 The example Makefiles build programs from `.cc` files. ROOT runs the `.C` macro directly.
-To call `sig_back(10000)`, run this command from the repository root.
+To call `counting_statistics(10000)`, run this command from the repository root.
 
 ```bash
-root -l -b -q 'statistics_sigma/sig_back.C(10000)'
+root -l -b -q 'statistics_sigma/counting_statistics.C(10000)'
 ```
 
 ROOT writes the plots to the current directory. See the [statistics guide](statistics_sigma/README.md#run-the-root-macro) to call the other functions.

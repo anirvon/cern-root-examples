@@ -1,7 +1,24 @@
 // ROOT 6 macro for signal and background examples.
-// ROOT calls sig_back(int events) directly. This file has no main() function.
-// From statistics_sigma/, run root -l -b -q 'sig_back.C(10000)'.
-// To call the other functions, enter .L sig_back.C at the ROOT prompt.
+
+// This ROOT 6 macro is a substantial rewrite of the original code by Philip von Doetinchem.
+// It retains his signal and background model, cross section formulas, and method for calculating sensitivity gain.
+//
+// All seven functions have been revised, and the interval calculations have been redesigned.
+// For N grid points, the original three nested loops required O(N^3) graph evaluations.
+// The revised code evaluates the graph once per point and uses a sliding window to find the interval in O(N) time.
+//
+// The Monte Carlo routines sort M unbinned values in O(M log M) time. A linear scan then finds
+// the shortest interval that contains at least 68.3% of the values.
+//
+// The likelihood ratio calculation now handles zero observed counts.
+// Gaussian coverage now uses std::erf() in place of numerical integration.
+// The peak centroid now includes both neighboring bins when available.
+// The cross section routines skip trials with invalid interaction probabilities or zero denominators.
+// The comparison of two percentages counts exact ties separately.
+
+// ROOT calls counting_statistics(int events) directly. This file has no main() function.
+// From statistics_sigma/, run root -l -b -q 'counting_statistics.C(10000)'.
+// To call the other functions, enter .L counting_statistics.C at the ROOT prompt.
 
 #include <Math/GaussIntegrator.h>
 #include <Math/WrappedTF1.h>
@@ -27,7 +44,7 @@
 #include <vector>
 
 
-namespace sig_back_detail
+namespace counting_statistics_detail
 {
     //___________________________________________________________________________
     // Save the global palette before TStyle resets it. An unnamed style leaves all registered styles intact.
@@ -338,16 +355,16 @@ namespace sig_back_detail
         }
     }
 
-} // namespace sig_back_detail
+} // namespace counting_statistics_detail
 
 
 //___________________________________________________________________________
-void sig_back(int events)
+void counting_statistics(int events)
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     if (events <= 0)
     {
-        Error("sig_back", "The number of events must be positive.");
+        Error("counting_statistics", "The number of events must be positive.");
         return;
     }
     PlotStyle style;
@@ -425,7 +442,7 @@ void sig_back(int events)
 //___________________________________________________________________________
 void poisson(int events, int NObserved, int Nbkg, double scale)
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     if (events <= 0 || NObserved <= 0 || Nbkg < 0 || !(scale > 0))
     {
         Error("poisson", "Use positive events, observed count and scale, and a nonnegative control count.");
@@ -514,7 +531,7 @@ std::vector<double> calculateconfidenceinterval(TGraph &G, double start, double 
         Error("calculateconfidenceinterval", "The graph has no positive total weight in the range.");
         return {};
     }
-    const auto interval = sig_back_detail::shortestInterval(weights, start, end);
+    const auto interval = counting_statistics_detail::shortestInterval(weights, start, end);
     std::cout << "Shortest interval (target 68.3%) = [" << interval.low << ", " << interval.high
         << "), in-range weight = " << 100.0 * interval.fraction << "%\n";
     return {interval.low, interval.high};
@@ -533,7 +550,7 @@ std::vector<double> dsigmaerror(
     double dnout,
     int events = 100000)
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     const Counts counts{Nin, Nout, dnin, dnout};
     const double denominator = Nin - normalization * Nout;
     if (!nonnegative({sigmatrig, sigmatrigerror, normalization, Nin, Nout, dnin, dnout}))
@@ -611,7 +628,7 @@ std::vector<double> cleandsigmaerror(
     double dnout,
     int events = 100000)
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     const Counts counts{Nin, Nout, dnin, dnout};
     if (!nonnegative({sigmatrig, sigmatrigerror, pinterror, Nin, Nout, dnin, dnout}))
     {
@@ -686,7 +703,7 @@ std::vector<double> cleandsigmaerror(
 //___________________________________________________________________________
 void significancetwopercentages(double n1, double N1, double n2, double N2, int events = 1000000)
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     for (double count : {n1, N1, n2, N2})
     {
         if (count < 0 || count > std::numeric_limits<int>::max() || std::floor(count) != count)
@@ -754,7 +771,7 @@ void significancetwopercentages(double n1, double N1, double n2, double N2, int 
 //___________________________________________________________________________
 void AcceptanceScaling()
 {
-    using namespace sig_back_detail;
+    using namespace counting_statistics_detail;
     constexpr double initialBackground = 0.0281;
     constexpr double threshold = 3.0;
     double reference = 0;

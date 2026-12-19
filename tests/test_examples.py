@@ -24,7 +24,7 @@ class RootExamples(unittest.TestCase):
         plotting = PROJECT / "plotting/includes/Plotting.h"
         if not ROOT.gInterpreter.Declare(f'#include "{plotting.as_posix()}"'):
             raise RuntimeError(f"Cannot load {plotting}")
-        macro = PROJECT / "statistics_sigma/sig_back.C"
+        macro = PROJECT / "statistics_sigma/counting_statistics.C"
         if ROOT.gROOT.LoadMacro(str(macro)) != 0:
             raise RuntimeError(f"Cannot load {macro}")
 
@@ -318,7 +318,7 @@ class RootExamples(unittest.TestCase):
         )
         for weights, low, high, fraction in cases:
             with self.subTest(weights=weights):
-                interval = ROOT.sig_back_detail.shortestInterval(weights, 0.5, len(weights) + 0.5)
+                interval = ROOT.counting_statistics_detail.shortestInterval(weights, 0.5, len(weights) + 0.5)
                 self.assertEqual((interval.low, interval.high), (low, high))
                 self.assertAlmostEqual(interval.fraction, fraction)
 
@@ -331,7 +331,7 @@ class RootExamples(unittest.TestCase):
         for values, low, high, fraction in cases:
             with self.subTest(values=values):
                 sample = ROOT.std.vector("double")(list(values))
-                interval = ROOT.sig_back_detail.sampleInterval(sample)
+                interval = ROOT.counting_statistics_detail.sampleInterval(sample)
                 self.assertEqual((interval.low, interval.high), (low, high))
                 self.assertAlmostEqual(interval.fraction, fraction)
 
@@ -339,7 +339,7 @@ class RootExamples(unittest.TestCase):
         # Bin centers start at one. Only the peak and its immediate neighbors contribute.
         for weights, expected in (((2, 5, 11, 42, 24, 10, 6), 321 / 77), ((7, 3, 1), 1.3), ((1, 3, 7), 2.7)):
             with self.subTest(weights=weights):
-                centroid = ROOT.sig_back_detail.localPeakCentroid(self.weighted_histogram(weights))
+                centroid = ROOT.counting_statistics_detail.localPeakCentroid(self.weighted_histogram(weights))
                 self.assertAlmostEqual(centroid, expected)
 
     def test_macro_style(self):
@@ -366,7 +366,7 @@ class RootExamples(unittest.TestCase):
 
     def test_macro_canvases(self):
         events = 10  # Most bins have zero counts.
-        ROOT.sig_back(events)
+        ROOT.counting_statistics(events)
         ROOT.poisson(10000, 12, 40, 0.1)
         ROOT.gROOT.FindObject("poisson").Close()
         ROOT.AcceptanceScaling()
